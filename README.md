@@ -13,6 +13,7 @@ El repositorio vive dentro de la carpeta de iCloud de Obsidian, así que las bó
 | [`Claude-Developer-Foundations`](Claude-Developer-Foundations/00%20Home.md) | Claude Certified Developer – Foundations (**CCDV-F**) | ✅ Aprobado |
 | [`Claude-Developer-Professional`](Claude-Developer-Professional/00%20Home.md) | Claude Certified Developer – Professional (**CCDV-P**) | ✅ Aprobado |
 | [`Claude-Architect-Foundations`](Claude-Architect-Foundations/00%20Home.md) | Claude Certified Architect – Foundations (**CCAR-F**) | 📚 En estudio |
+| [`Claude-Architect-Professional`](Claude-Architect-Professional/00%20Home.md) | Claude Certified Architect – Professional (**CCAR-P**, guía v1.1 del 7 dic 2026) | 📚 En estudio |
 | `AWS-AI-Practitioner` | AWS Certified AI Practitioner | 🗂️ Reservada (aún sin notas) |
 
 ## Estructura de una bóveda
@@ -23,7 +24,7 @@ Todas siguen el mismo esquema numerado, para que estudiar un examen nuevo se sie
 |---|---|
 | `00 Home` | Mapa de contenido (MOC): datos del examen (ítems, duración, puntaje de aprobación, costo, reintentos), dominios con su peso y enlaces a todas las notas |
 | `01`–`0N` Dominios | Una nota por dominio oficial del examen, con la numeración de la guía |
-| Escenarios / Anti-Patterns & Distractors | Los escenarios del examen y las respuestas "casi correctas" que suelen aparecer como distractores |
+| Escenarios / Artifact Review / Anti-Patterns & Distractors | Los escenarios del examen (o, en CCAR-P, cómo leer los artefactos que trae cada pregunta) y las respuestas "casi correctas" que suelen aparecer como distractores |
 | Cheat Sheet | Resumen rápido de todos los dominios |
 | Flashcards | Tarjetas para repaso espaciado (plugin *Spaced Repetition*) |
 | Practice Exam + Exam Answers | Examen de práctica y sus respuestas explicadas, en notas separadas para no ver la respuesta antes de tiempo |
