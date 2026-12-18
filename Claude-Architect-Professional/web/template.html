@@ -7,7 +7,11 @@
 <title>CCAR-P · Practice Exam</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--fg:#111827;--mut:#6b7280;--bd:#e5e7eb;--ac:#4f46e5;--acbg:#eef2ff;--ok:#15803d;--okbg:#dcfce7;--no:#b91c1c;--nobg:#fee2e2;--code:#f3f4f6}
-@media(prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#151b27;--fg:#e5e7eb;--mut:#9ca3af;--bd:#273043;--ac:#818cf8;--acbg:#1e2440;--ok:#4ade80;--okbg:#10301d;--no:#f87171;--nobg:#3a1717;--code:#0f1521}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f17;--card:#151b27;--fg:#e5e7eb;--mut:#9ca3af;--bd:#273043;--ac:#818cf8;--acbg:#1e2440;--ok:#4ade80;--okbg:#10301d;--no:#f87171;--nobg:#3a1717;--code:#0f1521;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b0f17;--card:#151b27;--fg:#e5e7eb;--mut:#9ca3af;--bd:#273043;--ac:#818cf8;--acbg:#1e2440;--ok:#4ade80;--okbg:#10301d;--no:#f87171;--nobg:#3a1717;--code:#0f1521;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+.thm{font:inherit;border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:12px;min-height:34px;padding:4px 10px;cursor:pointer;font-size:14px;white-space:nowrap}
+.hero .thm{position:absolute;right:12px;top:12px;z-index:2;background:rgba(255,255,255,.2);color:#fff;border-color:transparent}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
@@ -74,6 +78,7 @@ table.mt{font-size:13px;white-space:nowrap}table.mt th{background:var(--code);fo
 <script>
 const Q=/*DATA*/[];
 const DN={D1:"Solution Design & Architecture",D2:"Models, Prompting & Context",D3:"Integration",D4:"Evaluation, Testing & Optimization",D5:"Governance, Safety & Risk",D6:"Stakeholders & Lifecycle",D7:"Developer Productivity"};
+new MutationObserver(()=>bindTheme()).observe(document.getElementById("app"),{childList:true});
 const KEY="ccarp-exam-v1", $=s=>document.querySelector(s), app=$("#app");
 let S=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
@@ -89,11 +94,19 @@ const need=q=>q.a.length;
 const isOk=(q,sel)=>sel&&sel.length===q.a.length&&q.a.every(x=>sel.includes(x));
 const fmt=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(s).padStart(2,"0")};
 let timer=null;
+const TK="ccarp-theme",TH=["auto","light","dark"],TL={auto:"🌓 Auto",light:"☀️ Claro",dark:"🌙 Oscuro"};
+let theme=(()=>{try{return localStorage.getItem(TK)||"auto"}catch(e){return"auto"}})();
+function applyTheme(){const r=document.documentElement;theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",theme);
+ const dk=theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+ const m=document.querySelector('meta[name=theme-color]');m&&(m.content=dk?"#0b0f17":"#f6f7f9");
+ document.querySelectorAll(".thm").forEach(b=>b.textContent=TL[theme])}
+function bindTheme(){document.querySelectorAll(".thm").forEach(b=>b.onclick=()=>{theme=TH[(TH.indexOf(theme)+1)%3];try{localStorage.setItem(TK,theme)}catch(e){}applyTheme()});applyTheme()}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme);
 
 function home(){
   clearInterval(timer);
   const has=S&&S.order;
-  app.innerHTML=`<div class="wrap"><div class="hero"><div class="logo">CCAR</div><h1>Claude Certified Architect<br>Professional</h1><p>Practice Exam · nivel difícil</p>
+  app.innerHTML=`<div class="wrap"><div class="hero"><button class="thm" aria-label="Cambiar tema"></button><div class="logo">CCAR</div><h1>Claude Certified Architect<br>Professional</h1><p>Practice Exam · nivel difícil</p>
   <div class="stats"><div><b>70</b>preguntas</div><div><b>120</b>minutos</div><div><b>50</b>objetivo</div></div></div>
   ${has?`<div class="card"><h2>Sesión en curso</h2><div class="hint">${Object.keys(S.ans).length}/${S.order.length} respondidas · modo ${S.mode==="exam"?"examen":"práctica"}</div>
   <div class="btns"><button class="btn" id="cont">Continuar</button><button class="btn sec" id="rst">Descartar</button></div></div>`:""}
@@ -117,7 +130,7 @@ const qOf=n=>Q.find(q=>q.n===n);
 function left(){return S.limit?S.limit-Math.floor((Date.now()-S.t0)/1000):0}
 function run(){
   const n=S.order[S.i],q=qOf(n),sel=S.ans[n]||[],checked=S.mode==="practice"&&S.chk[n];
-  app.innerHTML=`<header class="top"><div class="row"><span>${S.i+1} / ${S.order.length}</span><span id="tm"></span><button class="btn sec" id="map" style="padding:6px 12px;min-height:34px">☰</button></div><div class="bar"><i style="width:${(Object.keys(S.ans).length/S.order.length*100)}%"></i></div></header>
+  app.innerHTML=`<header class="top"><div class="row"><span>${S.i+1} / ${S.order.length}</span><span id="tm"></span><button class="thm" aria-label="Cambiar tema"></button><button class="btn sec" id="map" style="padding:6px 12px;min-height:34px">☰</button></div><div class="bar"><i style="width:${(Object.keys(S.ans).length/S.order.length*100)}%"></i></div></header>
   <div class="wrap"><div class="card qc ${q.d.toLowerCase()}"><span class="tag dm">Q${q.n} · ${DN[q.d]} <small>· ${q.s}</small></span>${md(q.q)}
   ${need(q)>1?`<div class="hint"><b>Elige ${need(q)}</b> (sin crédito parcial)</div>`:""}
   <div id="opts">${q.o.map(([l,t])=>{let c="opt";if(checked){if(q.a.includes(l))c+=" ok";else if(sel.includes(l))c+=" bad"}else if(sel.includes(l))c+=" sel";
@@ -172,7 +185,7 @@ function results(){
   $("#hm").onclick=()=>{S=null;localStorage.removeItem(KEY);home()};
 }
 if(S&&S.order&&!S.done&&S.limit&&left()<=0){S.done=true}
-home();
+home();bindTheme();
 </script>
 </body>
 </html>
