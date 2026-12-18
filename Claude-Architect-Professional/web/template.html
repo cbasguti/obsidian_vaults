@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2937">
+<title>CCAR-P · Practice Exam</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#111827;--mut:#6b7280;--bd:#e5e7eb;--ac:#4f46e5;--acbg:#eef2ff;--ok:#15803d;--okbg:#dcfce7;--no:#b91c1c;--nobg:#fee2e2;--code:#f3f4f6}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#151b27;--fg:#e5e7eb;--mut:#9ca3af;--bd:#273043;--ac:#818cf8;--acbg:#1e2440;--ok:#4ade80;--okbg:#10301d;--no:#f87171;--nobg:#3a1717;--code:#0f1521}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--bd)}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:760px;margin:0 auto;font-size:14px;color:var(--mut)}
+.bar{height:5px;background:var(--bd);border-radius:3px;margin-top:6px;overflow:hidden;max-width:760px;margin-inline:auto}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+h1{font-size:22px;margin:4px 0 8px}h2{font-size:18px;margin:0 0 8px}
+.tag{display:inline-block;font-size:12px;background:var(--acbg);color:var(--ac);border-radius:99px;padding:2px 10px;margin-bottom:8px;font-weight:600}
+.q{white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:10px;overflow-x:auto;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:10px 0;white-space:pre;-webkit-overflow-scrolling:touch}
+code{background:var(--code);border-radius:4px;padding:1px 4px;font:.9em ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+.opt{display:flex;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--fg);border:2px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0;font:inherit;cursor:pointer;min-height:48px;align-items:flex-start}
+.opt b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--bd);display:grid;place-items:center;font-size:13px}
+.opt span{flex:1;overflow-wrap:anywhere}
+.opt.sel{border-color:var(--ac);background:var(--acbg)}.opt.sel b{background:var(--ac);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok b{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--no);background:var(--nobg)}.opt.bad b{background:var(--no);color:#fff}
+.opt:disabled{cursor:default;opacity:1}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 16px;background:var(--ac);color:#fff;cursor:pointer;min-height:48px}
+.btn.sec{background:var(--card);color:var(--fg);border:2px solid var(--bd)}
+.btn:disabled{opacity:.4}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+nav.bottom{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--bd);padding:8px 12px max(8px,env(safe-area-inset-bottom))}
+nav.bottom .btns{max-width:760px;margin:auto}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}.fb.no{background:var(--nobg);border:1px solid var(--no)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--ac);font-weight:600;padding:6px 0}
+.hint{color:var(--mut);font-size:14px;margin:6px 0}
+label.ch{display:flex;gap:10px;align-items:center;padding:12px;border:2px solid var(--bd);border-radius:12px;margin:8px 0;min-height:48px}
+label.ch input{width:20px;height:20px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid button{aspect-ratio:1;border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+.grid .a{background:var(--acbg);border-color:var(--ac)}.grid .ok{background:var(--okbg);border-color:var(--ok)}.grid .bad{background:var(--nobg);border-color:var(--no)}.grid .cur{outline:3px solid var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
+.big{font-size:40px;font-weight:800}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const Q=/*DATA*/[];
+const DN={D1:"Solution Design & Architecture",D2:"Models, Prompting & Context",D3:"Integration",D4:"Evaluation, Testing & Optimization",D5:"Governance, Safety & Risk",D6:"Stakeholders & Lifecycle",D7:"Developer Productivity"};
+const KEY="ccarp-exam-v1", $=s=>document.querySelector(s), app=$("#app");
+let S=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function inline(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,"$1<i>$2</i>")}
+function md(s){return s.split(/^```.*\n([\s\S]*?)^```$/m).map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,""))}</code></pre>`:(p.trim()?`<div class="q">${inline(p.trim())}</div>`:"")).join("")}
+const need=q=>q.a.length;
+const isOk=(q,sel)=>sel&&sel.length===q.a.length&&q.a.every(x=>sel.includes(x));
+const fmt=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(s).padStart(2,"0")};
+let timer=null;
+
+function home(){
+  clearInterval(timer);
+  const has=S&&S.order;
+  app.innerHTML=`<div class="wrap"><h1>CCAR-P · Practice Exam</h1>
+  <div class="hint">70 preguntas difíciles · Claude Certified Architect – Professional · objetivo ≥ 50/70</div>
+  ${has?`<div class="card"><h2>Sesión en curso</h2><div class="hint">${Object.keys(S.ans).length}/${S.order.length} respondidas · modo ${S.mode==="exam"?"examen":"práctica"}</div>
+  <div class="btns"><button class="btn" id="cont">Continuar</button><button class="btn sec" id="rst">Descartar</button></div></div>`:""}
+  <div class="card"><h2>Nueva sesión</h2>
+   <label class="ch"><input type="radio" name="mode" value="practice" checked><span><b>Práctica</b><br><small class="hint">Feedback y explicación tras cada pregunta</small></span></label>
+   <label class="ch"><input type="radio" name="mode" value="exam"><span><b>Examen</b><br><small class="hint">Sin feedback, temporizador de 120 min, revisión al final</small></span></label>
+   <div class="hint">Dominio</div>
+   <select id="dom" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--fg)">
+    <option value="all">Los 70 (todos)</option>${Object.entries(DN).map(([k,v])=>`<option value="${k}">${k} · ${v} (${Q.filter(q=>q.d==k).length})</option>`).join("")}</select>
+   <label class="ch"><input type="checkbox" id="shuf"><span>Orden aleatorio de preguntas</span></label>
+   <button class="btn" id="go" style="width:100%">Empezar</button></div>
+  <div class="hint">⚠️ Preguntas originales de práctica, no del examen real. Tu progreso se guarda en este dispositivo.</div></div>`;
+  if(has){$("#cont").onclick=()=>S.done?results():run();$("#rst").onclick=()=>{if(confirm("¿Descartar la sesión en curso?")){S=null;localStorage.removeItem(KEY);home()}}}
+  $("#go").onclick=()=>{
+    const mode=document.querySelector("input[name=mode]:checked").value,d=$("#dom").value;
+    let ord=Q.filter(q=>d=="all"||q.d==d).map(q=>q.n);
+    if($("#shuf").checked)ord.sort(()=>Math.random()-.5);
+    S={mode,order:ord,i:0,ans:{},flag:{},done:false,t0:Date.now(),limit:mode==="exam"?Math.round(ord.length*120/70*60):0,chk:{}};save();run()}
+}
+const qOf=n=>Q.find(q=>q.n===n);
+function left(){return S.limit?S.limit-Math.floor((Date.now()-S.t0)/1000):0}
+function run(){
+  const n=S.order[S.i],q=qOf(n),sel=S.ans[n]||[],checked=S.mode==="practice"&&S.chk[n];
+  app.innerHTML=`<header class="top"><div class="row"><span>${S.i+1} / ${S.order.length}</span><span id="tm"></span><button class="btn sec" id="map" style="padding:6px 12px;min-height:34px">☰</button></div><div class="bar"><i style="width:${(Object.keys(S.ans).length/S.order.length*100)}%"></i></div></header>
+  <div class="wrap"><div class="card"><span class="tag">Q${q.n} · ${q.d} · ${q.s}</span>${md(q.q)}
+  ${need(q)>1?`<div class="hint"><b>Elige ${need(q)}</b> (sin crédito parcial)</div>`:""}
+  <div id="opts">${q.o.map(([l,t])=>{let c="opt";if(checked){if(q.a.includes(l))c+=" ok";else if(sel.includes(l))c+=" bad"}else if(sel.includes(l))c+=" sel";
+   return `<button class="${c}" data-l="${l}" ${checked?"disabled":""}><b>${l}</b><span>${inline(t)}</span></button>`}).join("")}</div>
+  ${checked?fb(q,sel):""}</div></div>
+  <nav class="bottom"><div class="btns"><button class="btn sec" id="prev" ${S.i==0?"disabled":""}>←</button>
+  <button class="btn sec" id="flag">${S.flag[n]?"🚩":"⚑"}</button>
+  ${S.mode==="practice"&&!checked?`<button class="btn" id="chk" ${sel.length!=need(q)?"disabled":""}>Comprobar</button>`:
+   (S.i==S.order.length-1?`<button class="btn" id="fin">Terminar</button>`:`<button class="btn" id="next">Siguiente →</button>`)}</div></nav>`;
+  window.scrollTo(0,0);
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const l=b.dataset.l;let s=S.ans[n]?[...S.ans[n]]:[];
+    if(need(q)==1)s=[l];else{s=s.includes(l)?s.filter(x=>x!=l):(s.length<need(q)?[...s,l]:[...s.slice(1),l])}
+    if(s.length)S.ans[n]=s;else delete S.ans[n];save();run()});
+  $("#prev").onclick=()=>{S.i--;save();run()};
+  $("#flag").onclick=()=>{S.flag[n]=!S.flag[n];save();run()};
+  $("#map").onclick=mapView;
+  if($("#chk"))$("#chk").onclick=()=>{S.chk[n]=1;save();run()};
+  if($("#next"))$("#next").onclick=()=>{S.i++;save();run()};
+  if($("#fin"))$("#fin").onclick=finish;
+  clearInterval(timer);
+  if(S.limit){const tick=()=>{const t=left();$("#tm")&&($("#tm").textContent="⏱ "+fmt(t));if(t<=0){clearInterval(timer);alert("Tiempo agotado");S.done=true;save();results()}};tick();timer=setInterval(tick,1000)}
+  else $("#tm").textContent=S.mode==="practice"?"Práctica":"";
+}
+function fb(q,sel){const ok=isOk(q,sel);
+  return `<div class="fb ${ok?"ok":"no"}"><b>${ok?"✔ Correcto":"✘ Incorrecto"} — respuesta: ${q.a.join(", ")}</b><div style="margin-top:6px">${inline(q.e)}</div>
+  ${q.L?`<details><summary>Explicación completa</summary><div>${inline(q.L)}</div></details>`:""}</div>`}
+function mapView(){
+  app.innerHTML=`<div class="wrap"><h2>Navegador</h2><div class="card"><div class="grid">${S.order.map((n,i)=>{const q=qOf(n);let c=S.ans[n]?"a":"";
+   if(S.mode==="practice"&&S.chk[n])c=isOk(q,S.ans[n])?"ok":"bad";if(i==S.i)c+=" cur";return `<button class="${c}" data-i="${i}">${S.flag[n]?"🚩":n}</button>`}).join("")}</div>
+  <div class="hint">Azul = respondida · 🚩 = marcada</div></div>
+  <div class="btns"><button class="btn sec" id="back">Volver</button><button class="btn" id="fin">Terminar</button></div>
+  <div class="btns" style="margin-top:8px"><button class="btn sec" id="hm">Menú principal</button></div></div>`;
+  app.querySelectorAll(".grid button").forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;save();run()});
+  $("#back").onclick=run;$("#fin").onclick=finish;$("#hm").onclick=home;
+}
+function finish(){const un=S.order.length-Object.keys(S.ans).length;
+  if(un&&!confirm(`Te faltan ${un} sin responder. ¿Terminar igualmente?`))return;S.done=true;save();results()}
+function results(){
+  clearInterval(timer);let ok=0;const by={};
+  S.order.forEach(n=>{const q=qOf(n);by[q.d]=by[q.d]||[0,0];by[q.d][1]++;if(isOk(q,S.ans[n])){ok++;by[q.d][0]++}});
+  const tot=S.order.length,pct=Math.round(ok/tot*100),spent=Math.floor((Date.now()-S.t0)/1000);
+  app.innerHTML=`<div class="wrap"><h1>Resultado</h1><div class="card" style="text-align:center"><div class="big">${ok} / ${tot}</div><div>${pct}%${tot==70?(ok>=50?" · ✔ por encima del objetivo (50)":" · por debajo del objetivo (50)"):""}</div></div>
+  <div class="card"><h2>Por dominio</h2><table>${Object.keys(by).sort().map(d=>`<tr><td>${d} · ${DN[d]}</td><td style="text-align:right">${by[d][0]}/${by[d][1]}</td><td style="text-align:right">${Math.round(by[d][0]/by[d][1]*100)}%</td></tr>`).join("")}</table></div>
+  <div class="card"><h2>Revisión</h2><div class="btns" style="margin-bottom:10px"><button class="btn sec" id="fw">Solo falladas</button><button class="btn sec" id="al">Todas</button></div><div id="rev"></div></div>
+  <div class="btns"><button class="btn" id="hm">Nueva sesión</button></div></div>`;
+  const rev=(only)=>{$("#rev").innerHTML=S.order.map(n=>{const q=qOf(n),s=S.ans[n]||[],good=isOk(q,s);if(only&&good)return"";
+   return `<details ${only?"":""}><summary>${good?"✔":"✘"} Q${n} · ${q.d} · tú: ${s.join(",")||"—"} · correcta: ${q.a.join(",")}</summary>${md(q.q)}${q.o.map(([l,t])=>`<div class="opt ${q.a.includes(l)?"ok":s.includes(l)?"bad":""}" style="margin:6px 0"><b>${l}</b><span>${inline(t)}</span></div>`).join("")}${fb(q,s)}</details>`}).join("")||"<div class='hint'>Nada que mostrar 🎉</div>"};
+  rev(true);$("#fw").onclick=()=>rev(true);$("#al").onclick=()=>rev(false);
+  $("#hm").onclick=()=>{S=null;localStorage.removeItem(KEY);home()};
+}
+if(S&&S.order&&!S.done&&S.limit&&left()<=0){S.done=true}
+home();
+</script>
+</body>
+</html>
