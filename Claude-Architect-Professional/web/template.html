@@ -342,6 +342,11 @@ function pickWeak(dom,n){
     return[q.n,p+Math.random()*.08]});
   sc.sort((a,b)=>b[1]-a[1]);return sc.slice(0,n).map(x=>x[0])}
 function newSession(mode,ord){S={mode,order:ord,i:0,ans:{},flag:{},chk:{},gain:{},done:false,t0:Date.now(),limit:mode==="exam"?Math.round(ord.length*120/70*60):0,streak:0,bestStreak:0,xp:0,lvl0:lv(P.xp)};save();show("#/quiz")}
+const SPLIT={D1:13,D2:9,D3:15,D4:12,D5:11,D6:5,D7:5};
+function examSet(){ // 70 questions per the v1.1 split, preferring the least-seen ones so each attempt differs
+  const ord=[];for(const d of Object.keys(SPLIT)){const pool=Q.filter(q=>q.d===d).map(q=>{const s=P.q[q.n];return[q.n,(s?s[0]+s[1]:0)+Math.random()*1.5]});
+    pool.sort((a,b)=>a[1]-b[1]);ord.push(...pool.slice(0,SPLIT[d]).map(x=>x[0]))}
+  return ord}
 function train(dom){newSession("practice",pickWeak(dom,TRAIN_N))}
 function check(n){const q=qOf(n),ok=isOk(q,S.ans[n]),b=lv(P.xp);S.chk[n]=1;rec(q,ok);
  S.streak=ok?(S.streak||0)+1:0;S.bestStreak=Math.max(S.bestStreak||0,S.streak);
@@ -367,17 +372,17 @@ function home(){
   <section class="hero"><button class="ib thm" aria-label="Theme"></button>
    <div class="brand">${LOGO()}<div><div class="kick">Claude Certified Architect</div><h1>Professional</h1></div></div>
    <div class="prof">${badge(l,64)}<div class="pi"><div class="rk">${r[1]}</div><div class="lv">Level ${l} · ${P.xp} XP</div><div class="bar gold"><i style="width:${into/XPL*100}%"></i></div><div class="xpl">${XPL-into} XP to level ${l+1}</div></div></div>
-   <div class="facts"><div><b>70</b>questions</div><div><b>120</b>minutes</div><div><b>${P.best||"–"}</b>best / 70</div></div>
+   <div class="facts"><div><b>70</b>per exam</div><div><b>${Q.length}</b>in the pool</div><div><b>${P.best||"–"}</b>best / 70</div></div>
   </section>
   ${has?`<section class="card"><h2>Session in progress</h2><div class="hint" style="margin-bottom:12px">${Object.keys(S.ans).length} of ${S.order.length} answered · ${S.mode==="exam"?"exam":"practice"}</div>
    <div class="row"><button class="btn grow" id="cont">${icon("play")}Continue</button><button class="btn sec" id="rst">Discard</button></div></section>`:""}
   <section class="card"><h2>New session</h2>
    <div class="seg" role="group" aria-label="Mode">
     <button class="mode" data-m="practice" aria-pressed="true">${icon("bolt")}<b>Practice</b><small>Instant feedback, XP and streaks</small></button>
-    <button class="mode" data-m="exam" aria-pressed="false">${icon("clock")}<b>Exam</b><small>120-min timer, no feedback until the end</small></button>
+    <button class="mode" data-m="exam" aria-pressed="false">${icon("clock")}<b>Exam</b><small>70 questions drawn from the pool · 120-min timer · no feedback until the end</small></button>
    </div>
    <div class="lab">Domain</div>
-   <div class="dchips"><button class="dc" data-d="all" aria-pressed="true">All <small>70</small></button>${Object.keys(DN).map(d=>`<button class="dc ${d.toLowerCase()}" data-d="${d}" aria-pressed="false">${DS[d]} <small>${Q.filter(q=>q.d==d).length}</small></button>`).join("")}</div>
+   <div class="dchips"><button class="dc" data-d="all" aria-pressed="true">All <small>${Q.length}</small></button>${Object.keys(DN).map(d=>`<button class="dc ${d.toLowerCase()}" data-d="${d}" aria-pressed="false">${DS[d]} <small>${Q.filter(q=>q.d==d).length}</small></button>`).join("")}</div>
    <label class="sw" style="margin-top:16px"><span>Shuffle questions</span><input type="checkbox" id="shuf"><i></i></label>
    <button class="btn go" id="go">${icon("play")}Start</button></section>
   ${weakCard()}
@@ -395,7 +400,7 @@ function home(){
   $("#snd").onchange=e=>{P.snd=e.target.checked;saveP();if(P.snd)tone([[660,.1],[880,.16]])};
   $("#vib").onchange=e=>{P.vib=e.target.checked;saveP();buzz(25)};
   if(has){$("#cont").onclick=()=>show(S.done?"#/results":"#/quiz");$("#rst").onclick=()=>{if(confirm("Discard the current session?")){S=null;localStorage.removeItem(KEY);home()}}}
-  $("#go").onclick=()=>{let ord=Q.filter(q=>dom=="all"||q.d==dom).map(q=>q.n);if($("#shuf").checked)ord.sort(()=>Math.random()-.5);newSession(mode,ord)};
+  $("#go").onclick=()=>{let ord=(mode==="exam"&&dom==="all")?examSet():Q.filter(q=>dom=="all"||q.d==dom).map(q=>q.n);if($("#shuf").checked)ord.sort(()=>Math.random()-.5);newSession(mode,ord)};
 }
 
 /* ---------- Screen: question ---------- */
@@ -462,7 +467,7 @@ function settle(){
   if(S.settled)return;S.settled=true;
   if(S.mode==="exam"){let g=0;S.order.forEach(n=>{const q=qOf(n);if(S.ans[n]){const ok=isOk(q,S.ans[n]);rec(q,ok);if(ok)g+=award(q,0)}});S.xp=g}
   S.score=S.order.filter(n=>isOk(qOf(n),S.ans[n])).length;S.lvl1=lv(P.xp);S.t1=Date.now();
-  P.runs++;if(S.order.length===70)P.best=Math.max(P.best||0,S.score);save();saveP()}
+  P.runs++;if(S.mode==="exam"&&S.order.length===70)P.best=Math.max(P.best||0,S.score);save();saveP()}
 function results(){
   settle();
   const tot=S.order.length,ok=S.score,pct=Math.round(ok/tot*100),spent=Math.floor((S.t1-S.t0)/1000);

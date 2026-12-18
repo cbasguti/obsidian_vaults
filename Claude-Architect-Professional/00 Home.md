@@ -57,6 +57,7 @@ tags: [ccar-p, moc]
 - [[10 Cheat Sheet]]: traps and facts, rapid-fire
 - [[11 Flashcards]]: Q::A cards (Spaced Repetition plugin)
 - [[12 Practice Exam]] · [[13 Exam Answers]]: 70-question mock exam with the v1.1 domain split
+- [[17 Practice Exam B]]: 59 extra questions; the study site draws each 70-question exam from both notes
 - [[14 2-Day Plan]]: intensive study plan
 
 ## Exam-day heuristics (Architect Professional)

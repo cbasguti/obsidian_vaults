@@ -2,7 +2,7 @@
 // Uso: node build.js
 const fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");
-const exam = fs.readFileSync(path.join(root, "12 Practice Exam.md"), "utf8").split(/\r?\n/);
+const exam = ["12 Practice Exam.md", "17 Practice Exam B.md"].flatMap(f => fs.readFileSync(path.join(root, f), "utf8").split(/\r?\n/));
 const ans = fs.readFileSync(path.join(root, "13 Exam Answers.md"), "utf8");
 const longExp = {};
 for (const m of ans.matchAll(/^\*\*Q(\d+) — ([A-F](?:, [A-F])*)\.\*\* (.+)$/gm))
@@ -22,9 +22,9 @@ for (let i = 0; i < exam.length; ) {
   const n = +m[1];
   qs.push({ n, d: m[2], s: m[3], q: stem.join("\n").trim(), o, a: ma[1].split(", "), e: ma[2], L: longExp[n]?.t || "" });
 }
-if (qs.length !== 70) throw new Error("preguntas: " + qs.length);
+if (new Set(qs.map(q => q.n)).size !== qs.length || qs.length < 70) throw new Error("preguntas: " + qs.length);
 for (const q of qs) {
-  if (JSON.stringify(longExp[q.n].a) !== JSON.stringify(q.a)) throw new Error("clave distinta Q" + q.n);
+  if (longExp[q.n] && JSON.stringify(longExp[q.n].a) !== JSON.stringify(q.a)) throw new Error("clave distinta Q" + q.n);
   if (!q.a.every(c => q.o.some(x => x[0] === c))) throw new Error("opción inexistente Q" + q.n);
 }
 const tpl = fs.readFileSync(path.join(__dirname, "template.html"), "utf8");
