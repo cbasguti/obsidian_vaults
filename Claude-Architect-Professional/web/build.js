@@ -28,6 +28,8 @@ for (const q of qs) {
   if (!q.a.every(c => q.o.some(x => x[0] === c))) throw new Error("opción inexistente Q" + q.n);
 }
 const tpl = fs.readFileSync(path.join(__dirname, "template.html"), "utf8");
-const out = tpl.replace("/*DATA*/[]", () => JSON.stringify(qs));
+const wiki = require("./wiki.js");
+const safe = o => JSON.stringify(o).replace(/<\//g, "<\\/");
+const out = tpl.replace("/*DATA*/[]", () => safe(qs)).replace("/*WIKI*/{}", () => safe({ start: wiki.start, modules: wiki.modules }));
 fs.writeFileSync(path.join(__dirname, "index.html"), out);
 console.log("OK", qs.length, "preguntas,", Math.round(out.length / 1024), "KB");
