@@ -48,6 +48,25 @@ label.ch input{width:20px;height:20px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
 .big{font-size:40px;font-weight:800}
 .hide{display:none}
+.tw{overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+table.mt{font-size:13px;white-space:nowrap}table.mt th{background:var(--code);font-weight:700}table.mt td,table.mt th{padding:6px 10px;border:1px solid var(--bd)}
+.d1{--dc:#4f46e5}.d2{--dc:#0891b2}.d3{--dc:#059669}.d4{--dc:#d97706}.d5{--dc:#dc2626}.d6{--dc:#9333ea}.d7{--dc:#db2777}
+.card.qc{border-left:6px solid var(--dc,var(--ac))}
+.tag.dm{background:color-mix(in srgb,var(--dc) 14%,transparent);color:var(--dc)}
+.tag small{font-weight:500;opacity:.8}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777);color:#fff;border-radius:18px;padding:22px 18px;margin:4px 0 12px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero .logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.5px;margin-bottom:10px}
+.hero h1{margin:0;font-size:26px;line-height:1.15}.hero p{margin:6px 0 0;opacity:.9;font-size:14px}
+.stats{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
+.stats div{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:8px;text-align:center;font-size:12px}
+.stats b{display:block;font-size:20px}
+.gauge{width:170px;height:170px;margin:4px auto 0;display:block}
+.gauge .t{stroke:var(--bd)}.gauge text{fill:var(--fg);text-anchor:middle}
+.msg{text-align:center;font-weight:700;margin-top:4px}.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.dr{margin:12px 0}.dr .l{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.dr .tr{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:4px}
+.dr .tr i{display:block;height:100%;background:var(--dc);border-radius:6px}
 </style>
 </head>
 <body>
@@ -61,7 +80,11 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function inline(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,"$1<i>$2</i>")}
-function md(s){return s.split(/^```.*\n([\s\S]*?)^```$/m).map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,""))}</code></pre>`:(p.trim()?`<div class="q">${inline(p.trim())}</div>`:"")).join("")}
+function md(s){return s.split(/^```.*\n([\s\S]*?)^```$/m).map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,""))}</code></pre>`:(p.trim()?txt(p):"")).join("")}
+function tbl(rows){const c=r=>r.replace(/^\||\|$/g,"").split("|").map(x=>x.trim());const h=c(rows[0]),b=rows.slice(2).map(c);
+ return `<div class="tw"><table class="mt"><thead><tr>${h.map(x=>"<th>"+inline(x)+"</th>").join("")}</tr></thead><tbody>${b.map(r=>"<tr>"+r.map(x=>"<td>"+inline(x)+"</td>").join("")+"</tr>").join("")}</tbody></table></div>`}
+function txt(p){const L=p.trim().split("\n"),out=[];let buf=[],tb=[];const fl=()=>{if(buf.length)out.push(`<div class="q">${inline(buf.join("\n"))}</div>`);buf=[]},ft=()=>{if(tb.length>2&&/^\|[\s:|-]+\|$/.test(tb[1].trim()))out.push(tbl(tb));else buf.push(...tb);tb=[]};
+ for(const l of L){if(l.trim().startsWith("|")){fl();tb.push(l)}else{ft();buf.push(l)}}ft();fl();return out.join("")}
 const need=q=>q.a.length;
 const isOk=(q,sel)=>sel&&sel.length===q.a.length&&q.a.every(x=>sel.includes(x));
 const fmt=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(s).padStart(2,"0")};
@@ -70,8 +93,8 @@ let timer=null;
 function home(){
   clearInterval(timer);
   const has=S&&S.order;
-  app.innerHTML=`<div class="wrap"><h1>CCAR-P · Practice Exam</h1>
-  <div class="hint">70 preguntas difíciles · Claude Certified Architect – Professional · objetivo ≥ 50/70</div>
+  app.innerHTML=`<div class="wrap"><div class="hero"><div class="logo">CCAR</div><h1>Claude Certified Architect<br>Professional</h1><p>Practice Exam · nivel difícil</p>
+  <div class="stats"><div><b>70</b>preguntas</div><div><b>120</b>minutos</div><div><b>50</b>objetivo</div></div></div>
   ${has?`<div class="card"><h2>Sesión en curso</h2><div class="hint">${Object.keys(S.ans).length}/${S.order.length} respondidas · modo ${S.mode==="exam"?"examen":"práctica"}</div>
   <div class="btns"><button class="btn" id="cont">Continuar</button><button class="btn sec" id="rst">Descartar</button></div></div>`:""}
   <div class="card"><h2>Nueva sesión</h2>
@@ -95,7 +118,7 @@ function left(){return S.limit?S.limit-Math.floor((Date.now()-S.t0)/1000):0}
 function run(){
   const n=S.order[S.i],q=qOf(n),sel=S.ans[n]||[],checked=S.mode==="practice"&&S.chk[n];
   app.innerHTML=`<header class="top"><div class="row"><span>${S.i+1} / ${S.order.length}</span><span id="tm"></span><button class="btn sec" id="map" style="padding:6px 12px;min-height:34px">☰</button></div><div class="bar"><i style="width:${(Object.keys(S.ans).length/S.order.length*100)}%"></i></div></header>
-  <div class="wrap"><div class="card"><span class="tag">Q${q.n} · ${q.d} · ${q.s}</span>${md(q.q)}
+  <div class="wrap"><div class="card qc ${q.d.toLowerCase()}"><span class="tag dm">Q${q.n} · ${DN[q.d]} <small>· ${q.s}</small></span>${md(q.q)}
   ${need(q)>1?`<div class="hint"><b>Elige ${need(q)}</b> (sin crédito parcial)</div>`:""}
   <div id="opts">${q.o.map(([l,t])=>{let c="opt";if(checked){if(q.a.includes(l))c+=" ok";else if(sel.includes(l))c+=" bad"}else if(sel.includes(l))c+=" sel";
    return `<button class="${c}" data-l="${l}" ${checked?"disabled":""}><b>${l}</b><span>${inline(t)}</span></button>`}).join("")}</div>
@@ -137,8 +160,10 @@ function results(){
   clearInterval(timer);let ok=0;const by={};
   S.order.forEach(n=>{const q=qOf(n);by[q.d]=by[q.d]||[0,0];by[q.d][1]++;if(isOk(q,S.ans[n])){ok++;by[q.d][0]++}});
   const tot=S.order.length,pct=Math.round(ok/tot*100),spent=Math.floor((Date.now()-S.t0)/1000);
-  app.innerHTML=`<div class="wrap"><h1>Resultado</h1><div class="card" style="text-align:center"><div class="big">${ok} / ${tot}</div><div>${pct}%${tot==70?(ok>=50?" · ✔ por encima del objetivo (50)":" · por debajo del objetivo (50)"):""}</div></div>
-  <div class="card"><h2>Por dominio</h2><table>${Object.keys(by).sort().map(d=>`<tr><td>${d} · ${DN[d]}</td><td style="text-align:right">${by[d][0]}/${by[d][1]}</td><td style="text-align:right">${Math.round(by[d][0]/by[d][1]*100)}%</td></tr>`).join("")}</table></div>
+  app.innerHTML=`<div class="wrap"><h1>Resultado</h1><div class="card"><svg class="gauge" viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke="${pct>=71?"var(--ok)":pct>=50?"var(--ac)":"var(--no)"}" stroke-dasharray="${(pct/100*326.7).toFixed(1)} 326.7" transform="rotate(-90 60 60)"/><text x="60" y="64" font-size="28" font-weight="800">${pct}%</text><text x="60" y="82" font-size="11" style="fill:var(--mut)">${ok} de ${tot}</text></svg>
+  ${tot==70?`<div class="msg ${ok>=50?"ok":"no"}">${ok>=50?"✔ Por encima del objetivo (50)":"Por debajo del objetivo (50) · te faltan "+(50-ok)}</div>`:""}
+  <div class="hint" style="text-align:center">Tiempo: ${fmt(spent)}</div></div>
+  <div class="card"><h2>Por dominio</h2>${Object.keys(by).sort().map(d=>{const p=Math.round(by[d][0]/by[d][1]*100);return `<div class="dr ${d.toLowerCase()}"><div class="l"><span>${d} · ${DN[d]}</span><b>${by[d][0]}/${by[d][1]} · ${p}%</b></div><div class="tr"><i style="width:${p}%"></i></div></div>`}).join("")}</div>
   <div class="card"><h2>Revisión</h2><div class="btns" style="margin-bottom:10px"><button class="btn sec" id="fw">Solo falladas</button><button class="btn sec" id="al">Todas</button></div><div id="rev"></div></div>
   <div class="btns"><button class="btn" id="hm">Nueva sesión</button></div></div>`;
   const rev=(only)=>{$("#rev").innerHTML=S.order.map(n=>{const q=qOf(n),s=S.ans[n]||[],good=isOk(q,s);if(only&&good)return"";
