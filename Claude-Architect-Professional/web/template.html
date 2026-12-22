@@ -70,6 +70,10 @@ button{font-family:inherit}
 .chip.fl{color:var(--gold)}.chip.fl.hot{animation:pop .4s var(--ease);border-color:var(--gold)}
 .chip.xp{color:var(--cy)}
 .chip.dm{color:var(--dc);border-color:color-mix(in srgb,var(--dc) 45%,transparent);background:color-mix(in srgb,var(--dc) 13%,transparent)}
+.chip.df1{color:var(--ok)}.chip.df2{color:var(--gold)}.chip.df3{color:var(--no)}
+.dc.df1{--dc:var(--ok)}.dc.df2{--dc:var(--gold)}.dc.df3{--dc:var(--no)}
+.wr.df1{--dc:var(--ok)}.wr.df2{--dc:var(--gold)}.wr.df3{--dc:var(--no)}div.wr{cursor:default}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--dc)}
 .bar{height:14px;background:var(--sf2);border:2px solid var(--bd);border-radius:99px;overflow:hidden;position:relative}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--cy));transition:width .5s var(--ease);position:relative}
@@ -238,6 +242,7 @@ const Q=/*DATA*/[];
 const WIKI=/*WIKI*/{};
 const DN={D1:"Solution Design & Architecture",D2:"Models, Prompting & Context",D3:"Integration",D4:"Evaluation, Testing & Optimization",D5:"Governance, Safety & Risk",D6:"Stakeholder Communication & Lifecycle",D7:"Developer Productivity & Enablement"};
 const DS={D1:"Design",D2:"Models",D3:"Integration",D4:"Evaluation",D5:"Governance",D6:"Stakeholders",D7:"Dev Productivity"};
+const LV={1:"Easy",2:"Medium",3:"Hard"};
 const KEY="ccarp-exam-v1",PK="ccarp-profile-v1",TK="ccarp-theme";
 const $=s=>document.querySelector(s),app=$("#app");
 const RM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -341,7 +346,7 @@ function pickWeak(dom,n){
     const d=ds[q.d];p+=(d.a?1-d.acc:.5)*.2;                // weaker domain → higher priority
     return[q.n,p+Math.random()*.08]});
   sc.sort((a,b)=>b[1]-a[1]);return sc.slice(0,n).map(x=>x[0])}
-function newSession(mode,ord){S={mode,order:ord,i:0,ans:{},flag:{},chk:{},gain:{},done:false,t0:Date.now(),limit:mode==="exam"?Math.round(ord.length*120/70*60):0,streak:0,bestStreak:0,xp:0,lvl0:lv(P.xp)};save();show("#/quiz")}
+function newSession(mode,ord){S={mode,instant:mode==="exam"&&P.instant!==false,order:ord,i:0,ans:{},flag:{},chk:{},gain:{},done:false,t0:Date.now(),limit:mode==="exam"?Math.round(ord.length*120/70*60):0,streak:0,bestStreak:0,xp:0,lvl0:lv(P.xp)};save();show("#/quiz")}
 const SPLIT={D1:13,D2:9,D3:15,D4:12,D5:11,D6:5,D7:5};
 function examSet(){ // 70 questions per the v1.1 split, preferring the least-seen ones so each attempt differs
   const ord=[];for(const d of Object.keys(SPLIT)){const pool=Q.filter(q=>q.d===d).map(q=>{const s=P.q[q.n];return[q.n,(s?s[0]+s[1]:0)+Math.random()*1.5]});
@@ -367,7 +372,7 @@ function weakCard(){
    <button class="btn go" id="train">${icon("target")}Train weak spots · ${TRAIN_N}</button></section>`}
 function home(){
   const l=lv(P.xp),into=P.xp%XPL,has=S&&S.order,r=rk(l);
-  let mode="practice",dom="all";
+  let mode="practice",dom="all",dif="all";
   app.innerHTML=`<div class="wrap screen">
   <section class="hero"><button class="ib thm" aria-label="Theme"></button>
    <div class="brand">${LOGO()}<div><div class="kick">Claude Certified Architect</div><h1>Professional</h1></div></div>
@@ -379,11 +384,14 @@ function home(){
   <section class="card"><h2>New session</h2>
    <div class="seg" role="group" aria-label="Mode">
     <button class="mode" data-m="practice" aria-pressed="true">${icon("bolt")}<b>Practice</b><small>Instant feedback, XP and streaks</small></button>
-    <button class="mode" data-m="exam" aria-pressed="false">${icon("clock")}<b>Exam</b><small>70 questions drawn from the pool · 120-min timer · no feedback until the end</small></button>
+    <button class="mode" data-m="exam" aria-pressed="false">${icon("clock")}<b>Exam</b><small>70 questions drawn from the pool · 120-min timer</small></button>
    </div>
    <div class="lab">Domain</div>
    <div class="dchips"><button class="dc" data-d="all" aria-pressed="true">All <small>${Q.length}</small></button>${Object.keys(DN).map(d=>`<button class="dc ${d.toLowerCase()}" data-d="${d}" aria-pressed="false">${DS[d]} <small>${Q.filter(q=>q.d==d).length}</small></button>`).join("")}</div>
-   <label class="sw" style="margin-top:16px"><span>Shuffle questions</span><input type="checkbox" id="shuf"><i></i></label>
+   <div class="lab">Difficulty</div>
+   <div class="dchips"><button class="dc df" data-f="all" aria-pressed="true">All <small>${Q.length}</small></button>${Object.keys(LV).map(f=>`<button class="dc df df${f}" data-f="${f}" aria-pressed="false">${LV[f]} <small>${Q.filter(q=>q.f==f).length}</small></button>`).join("")}</div>
+   <label class="sw" style="margin-top:16px"><span>Instant feedback in Exam<small>Each answer is graded as soon as you pick it and then locks</small></span><input type="checkbox" id="inst" ${P.instant!==false?"checked":""}><i></i></label>
+   <label class="sw"><span>Shuffle questions</span><input type="checkbox" id="shuf"><i></i></label>
    <button class="btn go" id="go">${icon("play")}Start</button></section>
   ${weakCard()}
   <section class="card"><h2>Study wiki</h2><p class="hint" style="margin:-6px 0 12px">Just what you need per domain: key rules, traps and flashcards, recycled from the study vault.</p>
@@ -393,14 +401,16 @@ function home(){
    <label class="sw"><span>Vibration<small>Supported phones only</small></span><input type="checkbox" id="vib" ${P.vib?"checked":""}><i></i></label></section>
   <div class="foot">Original practice questions, not real exam questions.<br>Progress is saved on this device.</div></div>`;
   app.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.m;app.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-  app.querySelectorAll(".dc").forEach(b=>b.onclick=()=>{dom=b.dataset.d;app.querySelectorAll(".dc").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{dom=b.dataset.d;app.querySelectorAll("[data-d]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{dif=b.dataset.f;app.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("#inst").onchange=e=>{P.instant=e.target.checked;saveP()};
   app.querySelectorAll("[data-wiki]").forEach(b=>b.onclick=()=>show("#/wiki/"+b.dataset.wiki));
   $("#wiki").onclick=()=>show("#/wiki");
   if($("#train"))$("#train").onclick=()=>train(null);
   $("#snd").onchange=e=>{P.snd=e.target.checked;saveP();if(P.snd)tone([[660,.1],[880,.16]])};
   $("#vib").onchange=e=>{P.vib=e.target.checked;saveP();buzz(25)};
   if(has){$("#cont").onclick=()=>show(S.done?"#/results":"#/quiz");$("#rst").onclick=()=>{if(confirm("Discard the current session?")){S=null;localStorage.removeItem(KEY);home()}}}
-  $("#go").onclick=()=>{let ord=(mode==="exam"&&dom==="all")?examSet():Q.filter(q=>dom=="all"||q.d==dom).map(q=>q.n);if($("#shuf").checked)ord.sort(()=>Math.random()-.5);newSession(mode,ord)};
+  $("#go").onclick=()=>{let ord=(mode==="exam"&&dom==="all"&&dif==="all")?examSet():Q.filter(q=>(dom=="all"||q.d==dom)&&(dif=="all"||q.f==dif)).map(q=>q.n);if(!ord.length)return alert("No questions match that domain and difficulty.");if($("#shuf").checked)ord.sort(()=>Math.random()-.5);newSession(mode,ord)};
 }
 
 /* ---------- Screen: question ---------- */
@@ -412,7 +422,7 @@ function fb(q,sel,n,fresh){
   <div class="ex">${inline(q.e)}</div>${q.L?`<details><summary>Full explanation</summary><div class="ex">${inline(q.L)}</div></details>`:""}${up}
   <button class="wl" data-wiki="${q.d}">${icon("book")}Review ${DS[q.d]} in the wiki</button></div>`}
 function run(keep){
-  const n=S.order[S.i],q=qOf(n),sel=S.ans[n]||[],pr=S.mode==="practice",checked=pr&&S.chk[n],multi=need(q)>1;
+  const n=S.order[S.i],q=qOf(n),sel=S.ans[n]||[],pr=S.mode==="practice",checked=!!((pr||S.instant)&&S.chk[n]),multi=need(q)>1;
   const ok=checked&&isOk(q,sel),fresh=!!(S.last&&S.last.n===n&&S.last.fresh);if(fresh)S.last.fresh=false;
   const done=Object.keys(S.ans).length,last=S.i===S.order.length-1;
   app.innerHTML=`<header class="top"><div class="hrow">
@@ -421,7 +431,7 @@ function run(keep){
    ${S.limit?`<span class="chip" id="tm">${icon("clock")}<span></span></span>`:`<span class="chip fl ${fresh&&ok&&S.streak>=3?"hot":""}" title="Answer streak">${icon("flame")}${S.streak||0}</span><span class="chip xp" title="Session XP">${icon("bolt")}${S.xp||0}</span>`}
   </div><div class="sub">Question ${S.i+1} of ${S.order.length} · ${pr?"Practice":"Exam"}</div></header>
   <main class="wrap"><article class="card qc ${q.d.toLowerCase()} ${keep?"":"screen"}">
-   <div class="qh"><span class="chip dm"><i class="dot"></i>${DN[q.d]}</span><span class="qn">Q${q.n} · ${q.s}</span></div>
+   <div class="qh"><span class="chip dm"><i class="dot"></i>${DN[q.d]}</span><span class="tags"><span class="chip df${q.f}">${LV[q.f]}</span></span><span class="qn">Q${q.n} · ${q.s}</span></div>
    ${md(q.q)}${multi?`<div class="pick">Pick ${need(q)} · no partial credit</div>`:""}
    <div class="opts">${q.o.map(([l,t])=>{let c="opt"+(multi?" multi":"");const s=sel.includes(l);
      if(checked){if(q.a.includes(l))c+=" ok";else if(s)c+=" bad"+(fresh?" shake":"");else c+=" dim"}else if(s)c+=" sel";
@@ -439,7 +449,7 @@ function run(keep){
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const l=b.dataset.l;let s=S.ans[n]?[...S.ans[n]]:[];
     if(!multi)s=[l];else s=s.includes(l)?s.filter(x=>x!=l):(s.length<need(q)?[...s,l]:[...s.slice(1),l]);
-    if(s.length)S.ans[n]=s;else delete S.ans[n];save();const y=scrollY;run(true);scrollTo(0,y)});
+    if(s.length)S.ans[n]=s;else delete S.ans[n];save();if(S.instant&&s.length===need(q))return check(n);const y=scrollY;run(true);scrollTo(0,y)});
   app.querySelectorAll("[data-wiki]").forEach(b=>b.onclick=()=>show("#/wiki/"+b.dataset.wiki));
   $("#prev").onclick=()=>{S.i--;save();run()};
   $("#flag").onclick=()=>{S.flag[n]=!S.flag[n];save();const y=scrollY;run(true);scrollTo(0,y)};
@@ -452,7 +462,7 @@ function run(keep){
 }
 function mapView(){
   app.innerHTML=`<div class="wrap screen"><div class="row" style="justify-content:space-between;align-items:center"><h2>Question map</h2><button class="ib thm" aria-label="Theme"></button></div>
-  <div class="card"><div class="grid">${S.order.map((n,i)=>{const q=qOf(n);let c=S.ans[n]?"a":"";if(S.mode==="practice"&&S.chk[n])c=isOk(q,S.ans[n])?"ok":"bad";if(i==S.i)c+=" cur";if(S.flag[n])c+=" fl";
+  <div class="card"><div class="grid">${S.order.map((n,i)=>{const q=qOf(n);let c=S.ans[n]?"a":"";if(S.chk[n])c=isOk(q,S.ans[n])?"ok":"bad";if(i==S.i)c+=" cur";if(S.flag[n])c+=" fl";
    return `<button class="${c}" data-i="${i}" aria-label="Question ${n}">${S.flag[n]?icon("flag"):n}</button>`}).join("")}</div>
    <div class="hint" style="margin-top:12px">Blue: answered · flag: marked for review</div></div>
   <div class="row"><button class="btn sec grow" id="back">Back</button><button class="btn grow" id="fin">Finish</button></div>
@@ -465,13 +475,14 @@ function finish(){const un=S.order.length-Object.keys(S.ans).length;if(un&&!conf
 /* ---------- Screen: results ---------- */
 function settle(){
   if(S.settled)return;S.settled=true;
-  if(S.mode==="exam"){let g=0;S.order.forEach(n=>{const q=qOf(n);if(S.ans[n]){const ok=isOk(q,S.ans[n]);rec(q,ok);if(ok)g+=award(q,0)}});S.xp=g}
+  if(S.mode==="exam"){let g=S.xp||0;S.order.forEach(n=>{const q=qOf(n);if(S.ans[n]&&!S.chk[n]){const ok=isOk(q,S.ans[n]);rec(q,ok);if(ok)g+=award(q,0)}});S.xp=g}
   S.score=S.order.filter(n=>isOk(qOf(n),S.ans[n])).length;S.lvl1=lv(P.xp);S.t1=Date.now();
   P.runs++;if(S.mode==="exam"&&S.order.length===70)P.best=Math.max(P.best||0,S.score);save();saveP()}
 function results(){
   settle();
   const tot=S.order.length,ok=S.score,pct=Math.round(ok/tot*100),spent=Math.floor((S.t1-S.t0)/1000);
   const by={};S.order.forEach(n=>{const q=qOf(n);by[q.d]=by[q.d]||[0,0];by[q.d][1]++;if(isOk(q,S.ans[n]))by[q.d][0]++});
+  const byF={};S.order.forEach(n=>{const q=qOf(n);byF[q.f]=byF[q.f]||[0,0];byF[q.f][1]++;if(isOk(q,S.ans[n]))byF[q.f][0]++});
   const failed=S.order.filter(n=>!isOk(qOf(n),S.ans[n]));
   const col=pct>=71?"var(--ok)":pct>=50?"var(--ac)":"var(--no)";
   const msg=tot===70?(ok>=50?["ok","Goal reached"]:["no","Goal: 50 · "+(50-ok)+" short"]):["",`Session of ${tot} questions`];
@@ -483,12 +494,13 @@ function results(){
   <div class="card"><div class="lcard">${badge(l1,64)}<div class="pi"><div class="rk">${rk(l1)[1]}</div><div class="lv">Level ${l1} · ${P.xp} XP</div><div class="bar gold"><i style="width:${into/XPL*100}%"></i></div></div></div>
    ${l1>l0?`<div class="newrank">${icon("star")} Level up! You reached level ${l1}.${rk(l1)[1]!==rk(l0)[1]?" New rank: "+rk(l1)[1]:""}</div>`:""}</div>
   <div class="card"><h2>By domain</h2>${Object.keys(by).sort().map(d=>{const p=Math.round(by[d][0]/by[d][1]*100);return `<button class="wr ${d.toLowerCase()}" data-wiki="${d}"><div class="l"><span>${DN[d]}</span><span>${by[d][0]}/${by[d][1]} · ${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></button>`}).join("")}<div class="hint" style="margin-top:8px">Tap a domain to open its wiki page.</div></div>
+  <div class="card"><h2>By difficulty</h2>${Object.keys(byF).sort().map(f=>{const p=Math.round(byF[f][0]/byF[f][1]*100);return `<div class="wr df${f}"><div class="l"><span>${LV[f]}</span><span>${byF[f][0]}/${byF[f][1]} · ${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join("")}</div>
   <div class="row" style="margin:16px 0"><button class="btn grow" id="tr">${icon("target")}Train weak spots</button>${failed.length?`<button class="btn sec grow" id="rep">${icon("refresh")}Review ${failed.length} missed</button>`:""}<button class="btn sec grow" id="hm">${icon("home")}Main menu</button></div>
   <div class="card"><h2>Review</h2><div class="row" style="margin-bottom:8px"><button class="btn sec grow" id="fw">Missed only</button><button class="btn sec grow" id="al">All</button></div><div id="rev"></div></div></div>`;
   countUp($("#pc"),pct,"%");countUp($("#xpg"),S.xp||0,"");
   if(tot===70&&ok>=50||l1>l0)setTimeout(()=>confetti(40),300);
   const rev=only=>{$("#rev").innerHTML=S.order.map(n=>{const q=qOf(n),s=S.ans[n]||[],good=isOk(q,s);if(only&&good)return"";
-   return `<details class="rv"><summary>${icon(good?"check":"x")} Q${n} · ${DS[q.d]} · you: ${s.join(", ")||"—"} · correct: ${q.a.join(", ")}</summary>${md(q.q)}${q.o.map(([l,t])=>`<div class="opt ${q.a.includes(l)?"ok":s.includes(l)?"bad":""}"><b>${l}</b><span>${inline(t)}</span></div>`).join("")}${fb(q,s,n,false).replace(/<button class="wl"[\s\S]*?<\/button>/,"")}</details>`}).join("")||"<div class='hint'>Nothing to show.</div>"};
+   return `<details class="rv"><summary>${icon(good?"check":"x")} Q${n} · ${DS[q.d]} · ${LV[q.f]} · you: ${s.join(", ")||"—"} · correct: ${q.a.join(", ")}</summary>${md(q.q)}${q.o.map(([l,t])=>`<div class="opt ${q.a.includes(l)?"ok":s.includes(l)?"bad":""}"><b>${l}</b><span>${inline(t)}</span></div>`).join("")}${fb(q,s,n,false).replace(/<button class="wl"[\s\S]*?<\/button>/,"")}</details>`}).join("")||"<div class='hint'>Nothing to show.</div>"};
   rev(true);$("#fw").onclick=()=>rev(true);$("#al").onclick=()=>rev(false);
   app.querySelectorAll("[data-wiki]").forEach(b=>b.onclick=()=>show("#/wiki/"+b.dataset.wiki));
   $("#hm").onclick=()=>{S=null;localStorage.removeItem(KEY);show("#/")};

@@ -27,6 +27,12 @@ for (const q of qs) {
   if (longExp[q.n] && JSON.stringify(longExp[q.n].a) !== JSON.stringify(q.a)) throw new Error("clave distinta Q" + q.n);
   if (!q.a.every(c => q.o.some(x => x[0] === c))) throw new Error("opción inexistente Q" + q.n);
 }
+const difficulty = require("./difficulty.js"), level = {};
+["easy", "medium", "hard"].forEach((k, i) => difficulty[k].forEach(n => {
+  if (level[n]) throw new Error("dificultad repetida Q" + n);
+  level[n] = i + 1;
+}));
+for (const q of qs) if (!(q.f = level[q.n])) throw new Error("sin dificultad Q" + q.n);
 const tpl = fs.readFileSync(path.join(__dirname, "template.html"), "utf8");
 const wiki = require("./wiki.js");
 const safe = o => JSON.stringify(o).replace(/<\//g, "<\\/");
